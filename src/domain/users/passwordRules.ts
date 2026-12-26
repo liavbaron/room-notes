@@ -1,7 +1,6 @@
 import { ValidationError } from '../errors/errors.js';
 
 const MIN_LENGTH = 8;
-/** An upper limit, so that hashing a huge password cannot tie up the server. */
 const MAX_LENGTH = 128;
 
 /** Checks a password that is being chosen. Logging in does not check it, so a change of rules never locks anyone out. */

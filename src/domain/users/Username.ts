@@ -26,8 +26,4 @@ export class Username {
   get key(): string {
     return this.value.toLowerCase();
   }
-
-  equals(other: Username): boolean {
-    return this.key === other.key;
-  }
 }

@@ -42,7 +42,7 @@ export class AuthService {
 
   /** The same error for an unknown username and a wrong password, so neither reveals who has an account. */
   async logIn(username: string, password: string): Promise<Login> {
-    const user = await this.checkPassword(username, password);
+    const user = await this.findByCredentials(username, password);
     if (!user) {
       throw new UnauthorizedError('Wrong username or password.');
     }
@@ -88,7 +88,7 @@ export class AuthService {
     return this.users.findById(session.userId);
   }
 
-  private async checkPassword(username: string, password: string): Promise<User | undefined> {
+  private async findByCredentials(username: string, password: string): Promise<User | undefined> {
     const user = Username.isValid(username)
       ? await this.users.findByUsername(Username.from(username))
       : undefined;

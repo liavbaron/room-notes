@@ -28,7 +28,6 @@ describe('Username', () => {
   });
 
   it('treats usernames that differ only in letter case as the same', () => {
-    expect(Username.from('Liav').equals(Username.from('liav'))).toBe(true);
     expect(Username.from('Liav').key).toBe(Username.from('LIAV').key);
   });
 
@@ -37,6 +36,6 @@ describe('Username', () => {
   });
 
   it('tells different usernames apart', () => {
-    expect(Username.from('liav').equals(Username.from('dana'))).toBe(false);
+    expect(Username.from('liav').key).not.toBe(Username.from('dana').key);
   });
 });
