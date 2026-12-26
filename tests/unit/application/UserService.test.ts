@@ -15,7 +15,7 @@ describe('UserService', () => {
   beforeEach(() => {
     users = new InMemoryUserRepository();
     hasher = new ScryptPasswordHasher();
-    service = new UserService({ users, hasher, ids: new UuidGenerator() });
+    service = new UserService(users, hasher, new UuidGenerator());
   });
 
   it('registers a new user', async () => {

@@ -10,35 +10,22 @@ import type { UserRepository } from '../ports/UserRepository.js';
 
 export const SESSION_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
 
-export interface AuthServiceDependencies {
-  users: UserRepository;
-  sessions: SessionRepository;
-  hasher: PasswordHasher;
-  tokens: TokenGenerator;
-  clock: Clock;
-}
-
 export interface Login {
   user: User;
   session: Session;
 }
 
 export class AuthService {
-  private readonly users: UserRepository;
-  private readonly sessions: SessionRepository;
-  private readonly hasher: PasswordHasher;
-  private readonly tokens: TokenGenerator;
-  private readonly clock: Clock;
   /** Checked for an unknown username, so that it takes as long as a wrong password. */
   private nobodysHash?: string;
 
-  constructor({ users, sessions, hasher, tokens, clock }: AuthServiceDependencies) {
-    this.users = users;
-    this.sessions = sessions;
-    this.hasher = hasher;
-    this.tokens = tokens;
-    this.clock = clock;
-  }
+  constructor(
+    private readonly users: UserRepository,
+    private readonly sessions: SessionRepository,
+    private readonly hasher: PasswordHasher,
+    private readonly tokens: TokenGenerator,
+    private readonly clock: Clock,
+  ) {}
 
   /** The same error for an unknown username and a wrong password, so neither reveals who has an account. */
   async logIn(username: string, password: string): Promise<Login> {
