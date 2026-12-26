@@ -1,0 +1,39 @@
+import js from '@eslint/js';
+import tseslint from 'typescript-eslint';
+
+/**
+ * Keeps the dependency direction between the layers: a layer that imports from
+ * one of its forbidden layers fails the lint.
+ */
+function forbidImports(layer, forbiddenLayers) {
+  return {
+    files: [`src/${layer}/**/*.ts`],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: forbiddenLayers.map((forbidden) => `**/${forbidden}/**`),
+              message: `The ${layer} layer must not depend on: ${forbiddenLayers.join(', ')}.`,
+            },
+          ],
+        },
+      ],
+    },
+  };
+}
+
+export default tseslint.config(
+  { ignores: ['dist/', 'coverage/'] },
+  js.configs.recommended,
+  {
+    files: ['**/*.ts'],
+    extends: [tseslint.configs.recommendedTypeChecked],
+    languageOptions: { parserOptions: { projectService: true } },
+  },
+  forbidImports('domain', ['application', 'infrastructure', 'presentation', 'config']),
+  forbidImports('application', ['infrastructure', 'presentation', 'config']),
+  forbidImports('infrastructure', ['presentation']),
+  forbidImports('presentation', ['infrastructure']),
+);
