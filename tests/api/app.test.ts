@@ -1,16 +1,15 @@
 import type { Express } from 'express';
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createApp } from '../../src/presentation/http/createApp.js';
-import { RecordingLogger } from '../support/RecordingLogger.js';
+import { createTestApp } from '../support/createTestApp.js';
+import type { RecordingLogger } from '../support/RecordingLogger.js';
 
 describe('application', () => {
   let app: Express;
   let logger: RecordingLogger;
 
   beforeEach(() => {
-    logger = new RecordingLogger();
-    app = createApp({ logger });
+    ({ app, logger } = createTestApp());
   });
 
   it('reports that it is healthy', async () => {

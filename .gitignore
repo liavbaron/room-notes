@@ -13,6 +13,9 @@ coverage/
 # Logs
 *.log
 
+# The cookie store from the curl examples in the README
+cookies.txt
+
 # Editors and operating systems
 .idea/
 .vscode/

@@ -31,6 +31,11 @@ export default tseslint.config(
     files: ['**/*.ts'],
     extends: [tseslint.configs.recommendedTypeChecked],
     languageOptions: { parserOptions: { projectService: true } },
+    rules: {
+      // An implementation may be async only to match its interface, such as an
+      // in-memory repository that has nothing to wait for.
+      '@typescript-eslint/require-await': 'off',
+    },
   },
   forbidImports('domain', ['application', 'infrastructure', 'presentation', 'config']),
   forbidImports('application', ['infrastructure', 'presentation', 'config']),
