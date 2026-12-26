@@ -4,17 +4,15 @@ import type { Session } from '../../domain/sessions/Session.js';
 export class InMemorySessionRepository implements SessionRepository {
   private readonly byToken = new Map<string, Session>();
 
-  add(session: Session): Promise<void> {
+  async add(session: Session): Promise<void> {
     this.byToken.set(session.token, session);
-    return Promise.resolve();
   }
 
-  findByToken(token: string): Promise<Session | undefined> {
-    return Promise.resolve(this.byToken.get(token));
+  async findByToken(token: string): Promise<Session | undefined> {
+    return this.byToken.get(token);
   }
 
-  delete(token: string): Promise<void> {
+  async delete(token: string): Promise<void> {
     this.byToken.delete(token);
-    return Promise.resolve();
   }
 }

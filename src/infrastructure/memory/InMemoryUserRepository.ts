@@ -8,20 +8,19 @@ export class InMemoryUserRepository implements UserRepository {
   private readonly byId = new Map<string, User>();
   private readonly byUsername = new Map<string, User>();
 
-  add(user: User): Promise<void> {
+  async add(user: User): Promise<void> {
     if (this.byUsername.has(user.username.key)) {
-      return Promise.reject(new UsernameTakenError());
+      throw new UsernameTakenError();
     }
     this.byId.set(user.id, user);
     this.byUsername.set(user.username.key, user);
-    return Promise.resolve();
   }
 
-  findById(id: string): Promise<User | undefined> {
-    return Promise.resolve(this.byId.get(id));
+  async findById(id: string): Promise<User | undefined> {
+    return this.byId.get(id);
   }
 
-  findByUsername(username: Username): Promise<User | undefined> {
-    return Promise.resolve(this.byUsername.get(username.key));
+  async findByUsername(username: Username): Promise<User | undefined> {
+    return this.byUsername.get(username.key);
   }
 }

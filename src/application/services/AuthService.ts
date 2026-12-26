@@ -30,7 +30,7 @@ export class AuthService {
   private readonly tokens: TokenGenerator;
   private readonly clock: Clock;
   /** Checked for an unknown username, so that it takes as long as a wrong password. */
-  private nobodysHash?: Promise<string>;
+  private nobodysHash?: string;
 
   constructor({ users, sessions, hasher, tokens, clock }: AuthServiceDependencies) {
     this.users = users;
@@ -93,8 +93,8 @@ export class AuthService {
       ? await this.users.findByUsername(Username.from(username))
       : undefined;
     if (!user) {
-      this.nobodysHash ??= this.hasher.hash('a password that belongs to nobody');
-      await this.hasher.verify(password, await this.nobodysHash);
+      this.nobodysHash ??= await this.hasher.hash('a password that belongs to nobody');
+      await this.hasher.verify(password, this.nobodysHash);
       return undefined;
     }
     return (await this.hasher.verify(password, user.passwordHash)) ? user : undefined;

@@ -3,5 +3,5 @@ import { InMemoryUserRepository } from '../../src/infrastructure/memory/InMemory
 import { describeSessionRepository } from './sessionRepository.contract.js';
 import { describeUserRepository } from './userRepository.contract.js';
 
-describeUserRepository('in-memory', () => Promise.resolve(new InMemoryUserRepository()));
-describeSessionRepository('in-memory', () => Promise.resolve(new InMemorySessionRepository()));
+describeUserRepository('in-memory', async () => new InMemoryUserRepository());
+describeSessionRepository('in-memory', async () => new InMemorySessionRepository());
