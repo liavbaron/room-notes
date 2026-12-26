@@ -39,6 +39,18 @@ describe('UserService', () => {
     await expect(service.register('LIAV', 'other-password')).rejects.toThrow(UsernameTakenError);
   });
 
+  it('lets only one of two simultaneous registrations take a username', async () => {
+    const results = await Promise.allSettled([
+      service.register('liav', 'secret-password'),
+      service.register('Liav', 'secret-password'),
+    ]);
+
+    expect(results.map((result) => result.status).sort()).toEqual(['fulfilled', 'rejected']);
+    expect(results.find((result) => result.status === 'rejected')?.reason).toBeInstanceOf(
+      UsernameTakenError,
+    );
+  });
+
   it('refuses an invalid username', async () => {
     await expect(service.register('no spaces', 'secret-password')).rejects.toThrow(ValidationError);
   });
