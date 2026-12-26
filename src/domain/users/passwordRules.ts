@@ -1,12 +1,8 @@
-import { ValidationError } from '../errors/errors.js';
+import { requireLength } from '../shared/requireLength.js';
 
-const MIN_LENGTH = 8;
-const MAX_LENGTH = 128;
+const PASSWORD_LENGTH = { min: 8, max: 128 };
 
 /** Checks a password that is being chosen. Logging in does not check it, so a change of rules never locks anyone out. */
 export function checkNewPassword(password: string): void {
-  const length = [...password].length;
-  if (length < MIN_LENGTH || length > MAX_LENGTH) {
-    throw new ValidationError(`A password must be ${MIN_LENGTH} to ${MAX_LENGTH} characters long.`);
-  }
+  requireLength(password, PASSWORD_LENGTH, 'A password');
 }

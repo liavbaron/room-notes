@@ -1,32 +1,30 @@
 import { Router } from 'express';
 import type { AuthService } from '../../../application/services/AuthService.js';
 import type { UserService } from '../../../application/services/UserService.js';
+import type { CurrentUser } from '../currentUser.js';
 import { requireText } from '../requestBody.js';
 import { clearSessionCookie, readSessionToken, writeSessionCookie } from '../sessionCookie.js';
 import { toUserResponse } from '../userResponse.js';
 
-export interface AuthRoutesDependencies {
-  userService: UserService;
-  authService: AuthService;
-}
-
-export function createAuthRoutes({ userService, authService }: AuthRoutesDependencies): Router {
+export function createAuthRoutes(
+  userService: UserService,
+  authService: AuthService,
+  currentUser: CurrentUser,
+): Router {
   const router = Router();
 
   router.post('/register', async (request, response) => {
-    const body: unknown = request.body;
     const user = await userService.register(
-      requireText(body, 'username'),
-      requireText(body, 'password'),
+      requireText(request, 'username'),
+      requireText(request, 'password'),
     );
     response.status(201).json({ user: toUserResponse(user) });
   });
 
   router.post('/login', async (request, response) => {
-    const body: unknown = request.body;
     const { user, session } = await authService.logIn(
-      requireText(body, 'username'),
-      requireText(body, 'password'),
+      requireText(request, 'username'),
+      requireText(request, 'password'),
     );
     writeSessionCookie(request, response, session);
     response.json({ user: toUserResponse(user) });
@@ -39,8 +37,7 @@ export function createAuthRoutes({ userService, authService }: AuthRoutesDepende
   });
 
   router.get('/me', async (request, response) => {
-    const user = await authService.authenticate(readSessionToken(request));
-    response.json({ user: toUserResponse(user) });
+    response.json({ user: toUserResponse(await currentUser(request)) });
   });
 
   return router;

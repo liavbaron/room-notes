@@ -8,8 +8,8 @@ describe('application', () => {
   let app: Express;
   let logger: RecordingLogger;
 
-  beforeEach(() => {
-    ({ app, logger } = createTestApp());
+  beforeEach(async () => {
+    ({ app, logger } = await createTestApp());
   });
 
   it('reports that it is healthy', async () => {

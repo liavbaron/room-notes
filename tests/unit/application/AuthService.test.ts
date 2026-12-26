@@ -37,12 +37,9 @@ describe('AuthService', () => {
     hasher = new CountingHasher();
     sessions = new InMemorySessionRepository();
     const users = new InMemoryUserRepository();
-    auth = new AuthService({ users, sessions, hasher, tokens: new RandomTokenGenerator(), clock });
+    auth = new AuthService(users, sessions, hasher, new RandomTokenGenerator(), clock);
 
-    await new UserService({ users, hasher, ids: new UuidGenerator() }).register(
-      'liav',
-      'secret-password',
-    );
+    await new UserService(users, hasher, new UuidGenerator()).register('liav', 'secret-password');
   });
 
   describe('logging in', () => {

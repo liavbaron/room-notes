@@ -6,22 +6,12 @@ import type { IdGenerator } from '../ports/IdGenerator.js';
 import type { PasswordHasher } from '../ports/PasswordHasher.js';
 import type { UserRepository } from '../ports/UserRepository.js';
 
-export interface UserServiceDependencies {
-  users: UserRepository;
-  hasher: PasswordHasher;
-  ids: IdGenerator;
-}
-
 export class UserService {
-  private readonly users: UserRepository;
-  private readonly hasher: PasswordHasher;
-  private readonly ids: IdGenerator;
-
-  constructor({ users, hasher, ids }: UserServiceDependencies) {
-    this.users = users;
-    this.hasher = hasher;
-    this.ids = ids;
-  }
+  constructor(
+    private readonly users: UserRepository,
+    private readonly hasher: PasswordHasher,
+    private readonly ids: IdGenerator,
+  ) {}
 
   /** Creates an account. The repository refuses a taken username too, in case two requests race. */
   async register(username: string, password: string): Promise<User> {
