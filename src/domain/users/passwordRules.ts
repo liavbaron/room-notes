@@ -1,4 +1,4 @@
-import { requireLength } from '../shared/requireLength.js';
+import { requireLength } from '../shared/text.js';
 
 const PASSWORD_LENGTH = { min: 8, max: 128 };
 
