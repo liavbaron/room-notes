@@ -31,6 +31,16 @@ export function describeUserRepository(
       expect(await users.findByUsername(Username.from('liav'))).toEqual(liav);
     });
 
+    it('finds several users by id, in the order asked, skipping unknown ids', async () => {
+      const liav = user('id-1', 'liav');
+      const dana = user('id-2', 'dana');
+      await users.add(liav);
+      await users.add(dana);
+
+      expect(await users.findByIds(['id-2', 'nobody', 'id-1'])).toEqual([dana, liav]);
+      expect(await users.findByIds([])).toEqual([]);
+    });
+
     it('finds a username regardless of letter case, keeping the original case', async () => {
       await users.add(user('id-1', 'Liav'));
 

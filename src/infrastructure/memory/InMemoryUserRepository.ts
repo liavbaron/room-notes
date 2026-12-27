@@ -20,6 +20,10 @@ export class InMemoryUserRepository implements UserRepository {
     return this.byId.get(id);
   }
 
+  async findByIds(ids: readonly string[]): Promise<User[]> {
+    return ids.flatMap((id) => this.byId.get(id) ?? []);
+  }
+
   async findByUsername(username: Username): Promise<User | undefined> {
     return this.byUsername.get(username.key);
   }
