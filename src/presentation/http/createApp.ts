@@ -1,6 +1,7 @@
 import express, { type Express } from 'express';
 import type { Logger } from '../../application/ports/Logger.js';
 import type { AuthService } from '../../application/services/AuthService.js';
+import type { MessageService } from '../../application/services/MessageService.js';
 import type { RoomService } from '../../application/services/RoomService.js';
 import type { UserService } from '../../application/services/UserService.js';
 import { createCurrentUser } from './currentUser.js';
@@ -8,6 +9,7 @@ import { createErrorHandler } from './middleware/errorHandler.js';
 import { unknownRoute } from './middleware/unknownRoute.js';
 import { createAuthRoutes } from './routes/authRoutes.js';
 import { createHealthRoutes } from './routes/healthRoutes.js';
+import { createMessageRoutes } from './routes/messageRoutes.js';
 import { createRoomRoutes } from './routes/roomRoutes.js';
 
 export interface AppDependencies {
@@ -15,6 +17,7 @@ export interface AppDependencies {
   userService: UserService;
   authService: AuthService;
   roomService: RoomService;
+  messageService: MessageService;
 }
 
 export function createApp({
@@ -22,6 +25,7 @@ export function createApp({
   userService,
   authService,
   roomService,
+  messageService,
 }: AppDependencies): Express {
   const currentUser = createCurrentUser(authService);
   const app = express();
@@ -31,6 +35,7 @@ export function createApp({
   app.use('/api/health', createHealthRoutes());
   app.use('/api/auth', createAuthRoutes(userService, authService, currentUser));
   app.use('/api/rooms', createRoomRoutes(roomService, currentUser));
+  app.use('/api/rooms', createMessageRoutes(messageService, currentUser));
 
   app.use(unknownRoute);
   app.use(createErrorHandler(logger));
