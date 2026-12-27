@@ -1,13 +1,16 @@
 import { ConflictError, ForbiddenError } from '../errors/errors.js';
+import { NoPostingLimit } from '../messages/postingPolicies.js';
 import { Room } from './Room.js';
 import type { RoomName } from './RoomName.js';
 
 /**
  * A room for its members only. Its creator is always a member, and is the only
- * one who may add others. With no one else in it, it serves as personal notes.
+ * one who may add others. With no one else in it, it serves as personal notes,
+ * so it has no posting limit.
  */
 export class PrivateRoom extends Room {
   readonly type = 'private';
+  readonly postingPolicy = new NoPostingLimit();
   private readonly members: Set<string>;
 
   constructor(

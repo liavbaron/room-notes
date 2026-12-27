@@ -1,13 +1,16 @@
+import type { PostingPolicy } from '../messages/postingPolicies.js';
 import type { RoomName } from './RoomName.js';
 
 export type RoomType = 'public' | 'private';
 
 /**
- * A place for messages. Each kind of room decides for itself who may enter it and
- * who may add members, so the rest of the code never checks which kind it has.
+ * A place for messages. Each kind of room decides for itself who may enter it, who
+ * may add members and how often one may post, so the rest of the code never checks
+ * which kind it has.
  */
 export abstract class Room {
   abstract readonly type: RoomType;
+  abstract readonly postingPolicy: PostingPolicy;
 
   constructor(
     readonly id: string,

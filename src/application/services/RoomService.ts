@@ -3,12 +3,12 @@ import { PrivateRoom } from '../../domain/rooms/PrivateRoom.js';
 import { PublicRoom } from '../../domain/rooms/PublicRoom.js';
 import type { Room } from '../../domain/rooms/Room.js';
 import { RoomName } from '../../domain/rooms/RoomName.js';
-import { RoomNotFoundError } from '../../domain/rooms/RoomNotFoundError.js';
 import type { User } from '../../domain/users/User.js';
 import { Username } from '../../domain/users/Username.js';
 import type { IdGenerator } from '../ports/IdGenerator.js';
 import type { RoomRepository } from '../ports/RoomRepository.js';
 import type { UserRepository } from '../ports/UserRepository.js';
+import { findRoomFor } from './roomAccess.js';
 
 export interface RoomDetails {
   room: Room;
@@ -43,8 +43,8 @@ export class RoomService {
   }
 
   async getRoom(userId: string, roomId: string): Promise<RoomDetails> {
-    const room = await this.findRoomFor(userId, roomId);
-    return { room, members: await this.findMembers(room) };
+    const room = await findRoomFor(this.rooms, userId, roomId);
+    return { room, members: await this.users.findByIds(room.memberIds) };
   }
 
   /**
@@ -53,7 +53,7 @@ export class RoomService {
    * gets the same answer for every username.
    */
   async addMember(requesterId: string, roomId: string, username: string): Promise<User> {
-    const room = await this.findRoomFor(requesterId, roomId);
+    const room = await findRoomFor(this.rooms, requesterId, roomId);
     room.checkCanAddMembers(requesterId);
     const member = await this.users.findByUsername(Username.from(username));
     if (!member) {
@@ -63,20 +63,5 @@ export class RoomService {
     room.addMember(requesterId, member.id);
     await this.rooms.save(room);
     return member;
-  }
-
-  /** A room the user may not enter is reported exactly like one that does not exist. */
-  private async findRoomFor(userId: string, roomId: string): Promise<Room> {
-    const room = await this.rooms.findById(roomId);
-    if (!room?.canEnter(userId)) {
-      throw new RoomNotFoundError();
-    }
-    return room;
-  }
-
-  /** Looks up all the members at the same time. */
-  private async findMembers(room: Room): Promise<User[]> {
-    const members = await Promise.all(room.memberIds.map((id) => this.users.findById(id)));
-    return members.filter((member) => member !== undefined);
   }
 }
