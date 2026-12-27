@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ConflictError, ForbiddenError } from '../../../../src/domain/errors/errors.js';
+import { NoPostingLimit, SpamLimit } from '../../../../src/domain/messages/postingPolicies.js';
 import { PrivateRoom } from '../../../../src/domain/rooms/PrivateRoom.js';
 import { PublicRoom } from '../../../../src/domain/rooms/PublicRoom.js';
 import type { Room } from '../../../../src/domain/rooms/Room.js';
@@ -28,6 +29,10 @@ describe('rooms', () => {
       expect(room.type).toBe('public');
     });
 
+    it('limits how many messages one may post in a row', () => {
+      expect(room.postingPolicy).toBeInstanceOf(SpamLimit);
+    });
+
     it('lists no members, and nobody may add one', () => {
       expect(room.memberIds).toEqual([]);
       expect(room.canAddMembers(owner)).toBe(false);
@@ -43,6 +48,10 @@ describe('rooms', () => {
       expect(room.type).toBe('private');
       expect(room.memberIds).toEqual([owner]);
       expect(room.canEnter(owner)).toBe(true);
+    });
+
+    it('has no posting limit', () => {
+      expect(privateRoom().postingPolicy).toBeInstanceOf(NoPostingLimit);
     });
 
     it('keeps strangers out', () => {
