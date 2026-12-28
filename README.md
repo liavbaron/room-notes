@@ -2,7 +2,7 @@
 
 A web application for sharing notes in rooms: one public room for everyone, and private rooms for selected members.
 
-> **Status:** in development. Accounts, login, rooms and messages work through the API. The database and the web pages come next.
+> **Status:** in development. Accounts, login, rooms and messages work through the API, with the data in memory or in PostgreSQL. The web pages come next.
 
 ## Features
 
@@ -15,11 +15,13 @@ A web application for sharing notes in rooms: one public room for everyone, and 
 - Room names in any language, Hebrew included, kept exactly as written
 - Write and read messages, and delete your own. Hebrew, mixed and multi-line text is kept exactly as written
 - A spam limit in the public room: 10 messages in a row within a minute, and the 11th is refused. Private rooms have no limit
+- The data is kept in memory, with nothing to install, or in PostgreSQL, where it stays when the server restarts. One setting chooses
 
 ## Technologies
 
 - TypeScript on Node.js, with Express
-- Vitest and Supertest for the tests
+- PostgreSQL, through the `pg` driver
+- Vitest and Supertest for the tests, and PGlite, which runs PostgreSQL inside the tests with nothing to install
 - ESLint and Prettier for code quality
 - GitHub Actions, which runs every check on each pull request
 
@@ -38,13 +40,24 @@ The server runs at <http://localhost:3000>. To see that it works, open <http://l
 
 To change a setting, copy `.env.example` to `.env` and edit it.
 
-| Variable | Default | Meaning                        |
-| -------- | ------- | ------------------------------ |
-| `PORT`   | `3000`  | The port the server listens on |
+| Variable       | Default | Meaning                                                                   |
+| -------------- | ------- | ------------------------------------------------------------------------- |
+| `PORT`         | `3000`  | The port the server listens on                                            |
+| `DATABASE_URL` | none    | A PostgreSQL address. Without one, the data is kept in memory (see below) |
 
 To run the compiled version instead, use `npm run build` and then `npm start`.
 
-All data is kept in memory for now, so it is gone when the server stops.
+### Keeping the data in PostgreSQL
+
+Without `DATABASE_URL`, the data is kept in memory and is gone when the server stops, which is enough to try the application. To keep it, create an empty database in PostgreSQL 14 or newer:
+
+```bash
+createdb room_notes
+```
+
+Then set its address in `.env`, as in `DATABASE_URL=postgres://localhost:5432/room_notes`, and start the server as before.
+
+The server creates its tables on the first start, so its database user must be allowed to create them, as the database's owner is. Its log says where it keeps the data. If the database cannot be reached, the server stops at once and says why.
 
 ## API
 
@@ -96,10 +109,12 @@ npm run check   # formatting, lint, types and tests, as in CI
 ```
 
 - `tests/unit` checks one part at a time, without a server.
-- `tests/contract` holds one suite for each repository interface. Every implementation runs the same suite, so a new database must behave exactly like the existing one.
+- `tests/contract` holds one suite for each repository interface. The in-memory storage and the PostgreSQL storage run the same suites, so replacing the database cannot change how the application behaves.
 - `tests/api` sends real HTTP requests to the whole application.
 
 The tests never wait for real time to pass: a fake clock moves forward instantly, for example to expire a session.
+
+The PostgreSQL tests run on PGlite, a real PostgreSQL inside the test process, so `npm test` needs nothing installed.
 
 ## Architecture
 
@@ -112,24 +127,25 @@ The code is divided into layers. Each layer has one responsibility, and may only
 | `src/infrastructure` | Implementations of those interfaces               | `application`, `domain` |
 | `src/presentation`   | HTTP: routes, and turning errors into responses   | `application`, `domain` |
 
-`src/createApplication.ts` is the composition root: it chooses the concrete implementations and connects them. The server (`src/main.ts`) and the tests both build the application through it, and only the clock and the logger differ, so the tests run what the server runs. ESLint enforces the table: an import in a forbidden direction, or an import of the composition root from inside a layer, fails the check.
+`src/createApplication.ts` and `src/openStorage.ts` are the composition root: they choose the concrete implementations and connect them, and `openStorage` reads the one setting that chooses the database. The server (`src/main.ts`) and the tests both build the application through it, and only the clock, the logger and the storage differ, so the tests run what the server runs. ESLint enforces the table: an import in a forbidden direction, or an import of the composition root from inside a layer, fails the check.
 
-| Folder                        | Contents                                                                                            |
-| ----------------------------- | --------------------------------------------------------------------------------------------------- |
-| `src/domain/users`            | `User`, `Username` and the password rules                                                           |
-| `src/domain/sessions`         | `Session`, which knows when it expires                                                              |
-| `src/domain/rooms`            | `Room`, with `PublicRoom` and `PrivateRoom`, and `RoomName`                                         |
-| `src/domain/messages`         | `Message`, `MessageText` and the posting policies, such as the spam limit                           |
-| `src/domain/shared`           | Text rules used by several entities: length, visible text, control characters                       |
-| `src/application/ports`       | The interfaces: repositories, password hasher, clock, id and token generators, lock, logger         |
-| `src/application/services`    | `UserService` (registering), `AuthService` (logging in and out), `RoomService` and `MessageService` |
-| `src/infrastructure/memory`   | Repositories that keep the data in memory                                                           |
-| `src/infrastructure/security` | scrypt password hashing and secure random tokens                                                    |
-| `src/presentation/http`       | Express routes, the session cookie and the error handler                                            |
+| Folder                        | Contents                                                                                                                                                   |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/domain/users`            | `User`, `Username` and the password rules                                                                                                                  |
+| `src/domain/sessions`         | `Session`, which knows when it expires                                                                                                                     |
+| `src/domain/rooms`            | `Room`, with `PublicRoom` and `PrivateRoom`, and `RoomName`                                                                                                |
+| `src/domain/messages`         | `Message`, `MessageText` and the posting policies, such as the spam limit                                                                                  |
+| `src/domain/shared`           | Text rules used by several entities: length, visible text, control characters                                                                              |
+| `src/application/ports`       | The interfaces: repositories, password hasher, clock, id and token generators, lock, logger, and `Storage`, which gathers the repositories of one database |
+| `src/application/services`    | `UserService` (registering), `AuthService` (logging in and out), `RoomService` and `MessageService`                                                        |
+| `src/infrastructure/memory`   | Repositories that keep the data in memory, for one server                                                                                                  |
+| `src/infrastructure/postgres` | Repositories and tables for PostgreSQL                                                                                                                     |
+| `src/infrastructure/security` | scrypt password hashing and secure random tokens                                                                                                           |
+| `src/presentation/http`       | Express routes, the session cookie and the error handler                                                                                                   |
 
 ### Replacing a component
 
-The services know only the interfaces in `src/application/ports`. To store users in a real database, write a class that implements `UserRepository`, run the shared suite in `tests/contract` against it, and choose it in `src/createApplication.ts`. No service, rule or route changes. The same holds for the password hasher, the clock and the token generator.
+The services know only the interfaces in `src/application/ports`. PostgreSQL was added this way: one class for each repository interface, gathered in a `Storage` and checked by the same suites in `tests/contract`. No service, rule or route changed. Another database needs the same: its own repository classes, the shared suites, and a line in `openStorage`. The same holds for the password hasher, the clock and the token generator.
 
 ### Login and security decisions
 
@@ -150,9 +166,19 @@ The services know only the interfaces in `src/application/ports`. To store users
 - **The room decides the limit.** Each room has a posting policy: `PublicRoom` has a `SpamLimit`, and `PrivateRoom` has `NoPostingLimit`. `MessageService` asks the room's policy how many recent messages it needs, hands them over and lets it decide, so it never checks the room type. A new rule, such as a slower limit for some room, is a new policy class.
 - **The rule, exactly:** a message is refused when the room's last 10 messages are all by the user who is posting, and all sent within the last minute. A message by anyone else ends the run, and once the oldest of the 10 is a minute old, the user may write again.
 - **Deleting marks a message as deleted**, and does not erase it. It disappears from the room, but still counts towards the spam limit, so deleting is no way around it. A deleted message is answered with 404, like one that never existed.
-- **Messages sent at the same moment cannot slip past the limit.** Checking the latest messages and saving the new one must not overlap, or 30 messages sent at once would all see fewer than 10 and all pass. `MessageService` runs the posts of one room one at a time through the `Lock` interface. The in-memory `InProcessLock` queues them inside the server's one process; a database can do the same with a lock of its own, without changing the service.
+- **Messages sent at the same moment cannot slip past the limit.** Checking the latest messages and saving the new one must not overlap, or 30 messages sent at once would all see fewer than 10 and all pass. `MessageService` runs the posts of one room one at a time through the `Lock` interface. `InProcessLock` queues them inside the server's process, whichever database it uses.
 - **Text is kept exactly as written**, spaces and line breaks included, so Hebrew and mixed text come back unchanged. Text is refused when it is empty, longer than 2000 characters, or shows nothing (only spaces, invisible characters, lone accent marks or letters drawn blank). It is also refused when it holds control characters other than line breaks and tabs, broken characters, or the direction overrides that can make text show reversed. The plain direction marks stay allowed.
 - **Rules shared by entities live once.** Room names and messages use the same text checks in `src/domain/shared/text.ts`, and room access ("may this user enter this room, or answer 404") is one function in `src/application/services/roomAccess.ts`, used by both services.
+
+### Storage and PostgreSQL
+
+- **The database holds no rules.** It stores the data and keeps it consistent, while every rule stays in the domain. For example, usernames are unique regardless of letter case because the table keeps a unique `username_key` that `Username` computes, and rooms decide who may enter as they did in memory.
+- **The order things happened in is stored.** Every table that lists things keeps a `position` that only grows, because two messages can be sent in the same millisecond. The latest messages are read with an index, without scanning the room.
+- **Each kind of room is rebuilt as its kind.** A row keeps the room's type and its creator, which every `Room` reports, and `PostgresRoomRepository` turns the row back into a `PublicRoom` or a `PrivateRoom`. This is the one place that knows the kinds of room, because it must create them.
+- **Changes to one room take turns.** `RoomService` adds a member under the room's lock, as `MessageService` posts, so two members added at the same moment both stay, and the same member added twice at once gets `409`, on every database.
+- **One server.** The application runs as a single server, so the lock lives in its process. Running several servers on one database would need a database lock instead, behind the same `Lock` interface; this project does not need that.
+- **Failures are expected.** If the database is down when the server starts, the server stops with a clear message. If it goes down later, requests get a `500` while the server stays up, and work again once the database is back. Waiting for a connection takes at most 5 seconds.
+- **The tables are created on start** if they do not exist yet, so a new database needs no setup. Changing a table later would need a migration tool, which this project does not need yet.
 
 ### Error handling
 

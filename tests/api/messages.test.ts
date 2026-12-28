@@ -5,14 +5,7 @@ import { PublicRoom } from '../../src/domain/rooms/PublicRoom.js';
 import { logInAs, type Browser } from '../support/accounts.js';
 import { createTestApp, type TestApp } from '../support/createTestApp.js';
 import { anyId } from '../support/matchers.js';
-
-interface MessageBody {
-  message: { id: string };
-}
-
-interface MessagesBody {
-  messages: { id: string; text: string }[];
-}
+import { createRoom, type MessageBody, type MessagesBody } from '../support/responses.js';
 
 describe('messages', () => {
   const publicMessages = `/api/rooms/${PublicRoom.ID}/messages`;
@@ -159,8 +152,7 @@ describe('messages', () => {
   describe('private rooms', () => {
     /** Creates a private room and returns its address. */
     async function privateRoom(owner: Browser, name: string): Promise<string> {
-      const response = await owner.post('/api/rooms').send({ name }).expect(201);
-      return `/api/rooms/${(response.body as { room: { id: string } }).room.id}`;
+      return `/api/rooms/${await createRoom(owner, name)}`;
     }
 
     it('have no spam limit', async () => {

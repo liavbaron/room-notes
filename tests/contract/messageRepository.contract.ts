@@ -54,8 +54,10 @@ export function describeMessageRepository(
       expect((await messages.findById('m1'))?.text.value).toBe(text);
     });
 
-    it('finds nothing for an unknown id', async () => {
-      expect(await messages.findById('nothing')).toBeUndefined();
+    it.each(['nothing', 'a\0b'])('finds nothing for the unknown id %j', async (id) => {
+      await messages.save(message('m1'));
+
+      expect(await messages.findById(id)).toBeUndefined();
     });
 
     it('returns the latest messages of a room, oldest first', async () => {

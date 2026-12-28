@@ -11,6 +11,8 @@ export type RoomType = 'public' | 'private';
 export abstract class Room {
   abstract readonly type: RoomType;
   abstract readonly postingPolicy: PostingPolicy;
+  /** The user who created the room, and so may add members. The public room has none. */
+  abstract readonly ownerId: string | null;
 
   constructor(
     readonly id: string,

@@ -12,6 +12,7 @@ import { User } from '../../../src/domain/users/User.js';
 import { Username } from '../../../src/domain/users/Username.js';
 import { InMemoryRoomRepository } from '../../../src/infrastructure/memory/InMemoryRoomRepository.js';
 import { InMemoryUserRepository } from '../../../src/infrastructure/memory/InMemoryUserRepository.js';
+import { InProcessLock } from '../../../src/infrastructure/system/InProcessLock.js';
 import { UuidGenerator } from '../../../src/infrastructure/system/UuidGenerator.js';
 
 describe('RoomService', () => {
@@ -27,7 +28,7 @@ describe('RoomService', () => {
     for (const user of [liav, dana, omer]) {
       await users.add(user);
     }
-    service = new RoomService(rooms, users, new UuidGenerator());
+    service = new RoomService(rooms, users, new UuidGenerator(), new InProcessLock());
     await service.ensurePublicRoom();
   });
 
