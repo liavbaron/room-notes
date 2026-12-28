@@ -8,6 +8,7 @@ export class PublicRoom extends Room {
   static readonly ID = 'public';
   readonly type = 'public';
   readonly postingPolicy = new SpamLimit();
+  readonly ownerId = null;
 
   constructor() {
     super(PublicRoom.ID, RoomName.from('Public room'));
