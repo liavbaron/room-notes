@@ -48,16 +48,10 @@ describe('MessageService', () => {
     await users.add(liav);
     await users.add(dana);
     const ids = new UuidGenerator();
-    roomService = new RoomService(rooms, users, ids);
+    const lock = new InProcessLock();
+    roomService = new RoomService(rooms, users, ids, lock);
     await roomService.ensurePublicRoom();
-    service = new MessageService(
-      rooms,
-      new SlowMessageRepository(),
-      users,
-      ids,
-      clock,
-      new InProcessLock(),
-    );
+    service = new MessageService(rooms, new SlowMessageRepository(), users, ids, clock, lock);
   });
 
   async function post(user: User, count: number, roomId = PublicRoom.ID): Promise<void> {

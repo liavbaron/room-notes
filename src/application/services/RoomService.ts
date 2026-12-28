@@ -6,6 +6,7 @@ import { RoomName } from '../../domain/rooms/RoomName.js';
 import type { User } from '../../domain/users/User.js';
 import { Username } from '../../domain/users/Username.js';
 import type { IdGenerator } from '../ports/IdGenerator.js';
+import type { Lock } from '../ports/Lock.js';
 import type { RoomRepository } from '../ports/RoomRepository.js';
 import type { UserRepository } from '../ports/UserRepository.js';
 import { findRoomFor } from './roomAccess.js';
@@ -20,6 +21,7 @@ export class RoomService {
     private readonly rooms: RoomRepository,
     private readonly users: UserRepository,
     private readonly ids: IdGenerator,
+    private readonly lock: Lock,
   ) {}
 
   /** Creates the public room the first time the application starts. */
@@ -50,7 +52,8 @@ export class RoomService {
   /**
    * Adds the user with this username to the room, and returns that user. The
    * permission is checked before the username, so whoever may not add members
-   * gets the same answer for every username.
+   * gets the same answer for every username. Additions to one room take turns,
+   * so two at the same moment cannot overwrite each other.
    */
   async addMember(requesterId: string, roomId: string, username: string): Promise<User> {
     const room = await findRoomFor(this.rooms, requesterId, roomId);
@@ -60,8 +63,12 @@ export class RoomService {
       throw new NotFoundError('There is no user with this username.');
     }
 
-    room.addMember(requesterId, member.id);
-    await this.rooms.save(room);
-    return member;
+    return this.lock.run(room.id, async () => {
+      // Loaded again inside the lock, so it holds the members added just before.
+      const current = await findRoomFor(this.rooms, requesterId, room.id);
+      current.addMember(requesterId, member.id);
+      await this.rooms.save(current);
+      return member;
+    });
   }
 }
