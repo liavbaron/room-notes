@@ -5,10 +5,7 @@ import { PublicRoom } from '../../src/domain/rooms/PublicRoom.js';
 import { logInAs, register, type Browser } from '../support/accounts.js';
 import { createTestApp } from '../support/createTestApp.js';
 import { anyId } from '../support/matchers.js';
-
-interface RoomBody {
-  room: { id: string };
-}
+import { createRoom, type RoomBody } from '../support/responses.js';
 
 describe('rooms', () => {
   let app: Express;
@@ -20,11 +17,6 @@ describe('rooms', () => {
     liav = await logInAs(app, 'liav');
     dana = await logInAs(app, 'dana');
   });
-
-  async function createRoom(owner: Browser, name: string): Promise<string> {
-    const response = await owner.post('/api/rooms').send({ name }).expect(201);
-    return (response.body as RoomBody).room.id;
-  }
 
   const notFound = { error: { code: 'not_found', message: 'Room not found.' } };
 
