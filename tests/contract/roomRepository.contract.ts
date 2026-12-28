@@ -61,8 +61,10 @@ export function describeRoomRepository(
       expect((await load('room-1')).canEnter('member-id')).toBe(true);
     });
 
-    it('finds nothing for an unknown id', async () => {
-      expect(await rooms.findById('nothing')).toBeUndefined();
+    it.each(['nothing', 'a\0b'])('finds nothing for the unknown id %j', async (id) => {
+      await rooms.save(privateRoom('room-1'));
+
+      expect(await rooms.findById(id)).toBeUndefined();
     });
 
     it('lists every room once, in the order they were first saved', async () => {
