@@ -18,7 +18,7 @@ function forbidImports(layer, forbiddenLayers) {
               message: `The ${layer} layer must not depend on: ${forbiddenLayers.join(', ')}.`,
             },
             {
-              group: ['**/createApplication.js', '**/main.js'],
+              group: ['**/createApplication.js', '**/openStorage.js', '**/main.js'],
               message: 'Only the server and the tests may use the composition root.',
             },
           ],
