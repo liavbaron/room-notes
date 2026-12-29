@@ -2,10 +2,11 @@
 
 A web application for sharing notes in rooms: one public room for everyone, and private rooms for selected members.
 
-> **Status:** in development. Accounts, login, rooms and messages work through the API, with the data in memory or in PostgreSQL. The web pages come next.
+> **Status:** in development. The web pages and the API work, with the data in memory or in PostgreSQL. The final documentation comes next.
 
 ## Features
 
+- Web pages for everything: logging in, rooms, members and messages, on a computer or a phone
 - Register with a username and a password, log in and log out
 - Usernames use English letters, digits and underscores, and are unique regardless of letter case
 - Passwords are stored only as a salted scrypt hash
@@ -14,6 +15,7 @@ A web application for sharing notes in rooms: one public room for everyone, and 
 - Private rooms: the creator adds members by username. A room with no one else in it serves as personal notes
 - Room names in any language, Hebrew included, kept exactly as written
 - Write and read messages, and delete your own. Hebrew, mixed and multi-line text is kept exactly as written
+- Each message and room name is shown in its own direction: Hebrew from right to left, English from left to right
 - A spam limit in the public room: 10 messages in a row within a minute, and the 11th is refused. Private rooms have no limit
 - The data is kept in memory, with nothing to install, or in PostgreSQL, where it stays when the server restarts. One setting chooses
 
@@ -21,7 +23,8 @@ A web application for sharing notes in rooms: one public room for everyone, and 
 
 - TypeScript on Node.js, with Express
 - PostgreSQL, through the `pg` driver
-- Vitest and Supertest for the tests, and PGlite, which runs PostgreSQL inside the tests with nothing to install
+- HTML, CSS and plain JavaScript for the pages, with no framework and no build step
+- Vitest and Supertest for the tests, PGlite, which runs PostgreSQL inside the tests with nothing to install, and Playwright, which drives a real browser
 - ESLint and Prettier for code quality
 - GitHub Actions, which runs every check on each pull request
 
@@ -36,7 +39,7 @@ npm install
 npm run dev
 ```
 
-The server runs at <http://localhost:3000>. To see that it works, open <http://localhost:3000/api/health>.
+Open <http://localhost:3000> in a browser to use the site. The API answers under `/api`, for example at <http://localhost:3000/api/health>.
 
 To change a setting, copy `.env.example` to `.env` and edit it.
 
@@ -104,15 +107,19 @@ curl -X POST localhost:3000/api/auth/logout -b cookies.txt
 ## Tests
 
 ```bash
-npm test        # all the tests
-npm run check   # formatting, lint, types and tests, as in CI
+npm test           # the unit, contract and API tests
+npm run check      # formatting, lint, types and those tests
+npm run test:e2e   # the browser tests
 ```
+
+The browser tests need Chromium once: `npx playwright install chromium`. CI runs every one of these.
 
 - `tests/unit` checks one part at a time, without a server.
 - `tests/contract` holds one suite for each repository interface. The in-memory storage and the PostgreSQL storage run the same suites, so replacing the database cannot change how the application behaves.
 - `tests/api` sends real HTTP requests to the whole application.
+- `tests/e2e` uses the site in Chromium, as a person would: two users sharing a room, text that looks like HTML, Hebrew and English directions, the spam limit, and failed log-ins.
 
-The tests never wait for real time to pass: a fake clock moves forward instantly, for example to expire a session.
+The unit, contract and API tests never wait for real time to pass: a fake clock moves forward instantly, for example to expire a session. The browser tests run the real server with its real clock.
 
 The PostgreSQL tests run on PGlite, a real PostgreSQL inside the test process, so `npm test` needs nothing installed.
 
@@ -142,6 +149,7 @@ The code is divided into layers. Each layer has one responsibility, and may only
 | `src/infrastructure/postgres` | Repositories and tables for PostgreSQL                                                                                                                     |
 | `src/infrastructure/security` | scrypt password hashing and secure random tokens                                                                                                           |
 | `src/presentation/http`       | Express routes, the session cookie and the error handler                                                                                                   |
+| `public`                      | The web pages: `index.html`, `styles.css`, and in `js` the API calls, the page helpers and the views                                                       |
 
 ### Replacing a component
 
@@ -179,6 +187,13 @@ The services know only the interfaces in `src/application/ports`. PostgreSQL was
 - **One server.** The application runs as a single server, so the lock lives in its process. Running several servers on one database would need a database lock instead, behind the same `Lock` interface; this project does not need that.
 - **Failures are expected.** If the database is down when the server starts, the server stops with a clear message. If it goes down later, requests get a `500` while the server stays up, and work again once the database is back. Waiting for a connection takes at most 5 seconds.
 - **The tables are created on start** if they do not exist yet, so a new database needs no setup. Changing a table later would need a migration tool, which this project does not need yet.
+
+### Web pages
+
+- **One page, plain JavaScript.** `public/index.html` holds the layout, and the modules in `public/js` fill it in by calling the API with `fetch`. The browser runs the files as they are, so there is no framework and nothing to build. The pages are a client of the API like any other: the server only serves the folder.
+- **What a user writes is shown as text, never as HTML.** Every element is created by `element()` in `public/js/dom.js`, which sets text with `textContent`, so a message such as `<script>` appears as written and cannot run. As a second guard, the `Content-Security-Policy` header lets the page run scripts only from this server, and never inline.
+- **Each text has its own direction.** The page is in English, from left to right, while every message, room name and the message box have `dir="auto"`: the browser shows each one by its first letters, so Hebrew reads from right to left and English from left to right, even in the same room. The styles use logical properties, such as `margin-inline-start`, so the layout fits both.
+- **Failures are shown where they happen.** Each form shows the server's message under it, and a session that has ended leads back to the log-in page. Logging out, or a session ending, loads the page afresh, so nothing the last user saw stays in it, and an answer still on its way cannot appear for the next user. An answer that arrives after the user has opened another room is ignored, so the page never shows one room while sending to another. There are no live updates: the Refresh button loads the latest messages.
 
 ### Error handling
 
