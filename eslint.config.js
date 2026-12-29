@@ -1,4 +1,5 @@
 import js from '@eslint/js';
+import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 /**
@@ -41,6 +42,8 @@ export default tseslint.config(
       '@typescript-eslint/require-await': 'off',
     },
   },
+  // The web pages run in the browser, as plain JavaScript.
+  { files: ['public/**/*.js'], languageOptions: { globals: globals.browser } },
   forbidImports('domain', ['application', 'infrastructure', 'presentation', 'config']),
   forbidImports('application', ['infrastructure', 'presentation', 'config']),
   forbidImports('infrastructure', ['presentation']),
