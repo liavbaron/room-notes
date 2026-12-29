@@ -1,0 +1,335 @@
+:root {
+  --text: #1f2933;
+  --muted: #616e7c;
+  --background: #f5f7fa;
+  --surface: #ffffff;
+  --border: #d9e2ec;
+  --accent: #2563eb;
+  --accent-dark: #1d4ed8;
+  --error: #b42318;
+  --radius: 8px;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Arial,
+    sans-serif;
+  color: var(--text);
+  background: var(--background);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--surface);
+  border-block-end: 1px solid var(--border);
+}
+
+.top-bar h1 {
+  font-size: 1.25rem;
+}
+
+.session {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+input,
+textarea {
+  font: inherit;
+  font-weight: normal;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+}
+
+textarea {
+  resize: vertical;
+}
+
+button {
+  font: inherit;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--accent-dark);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+button.secondary {
+  background: var(--surface);
+  color: var(--accent);
+}
+
+button.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+
+:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+/* The white panels: the two log-in forms, the room list and the open room. */
+.card,
+.sidebar,
+.room {
+  display: grid;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.card {
+  gap: 0.75rem;
+  padding: 1.5rem;
+}
+
+.form-error {
+  margin: 0;
+  color: var(--error);
+}
+
+.form-error:empty,
+.notice:empty {
+  display: none;
+}
+
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.notice {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: #eff6ff;
+  border-radius: var(--radius);
+}
+
+.auth {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 1.5rem;
+  align-items: start;
+  max-width: 48rem;
+  margin: 2rem auto;
+}
+
+.rooms {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.sidebar,
+.room {
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.room-list,
+.member-list,
+.message-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.room-list {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.room-link {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  text-align: start;
+  background: none;
+  border-color: transparent;
+  color: inherit;
+}
+
+.room-link:hover,
+.room-link[aria-current='true'] {
+  background: #eff6ff;
+  border-color: var(--border);
+}
+
+.room-link-name,
+#room-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.room-type {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.inline-form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.room-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.members .inline-form button {
+  justify-self: start;
+}
+
+.message-meta .link {
+  margin-inline-start: auto;
+}
+
+.members {
+  display: grid;
+  gap: 0.5rem;
+  padding-block-end: 1rem;
+  border-block-end: 1px solid var(--border);
+}
+
+.member-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.member-list li {
+  padding: 0.125rem 0.625rem;
+  background: var(--background);
+  border-radius: 999px;
+}
+
+.message-list {
+  display: grid;
+  gap: 0.75rem;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.message {
+  padding: 0.75rem 1rem;
+  background: var(--background);
+  border-radius: var(--radius);
+}
+
+.message-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.author {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.message-text {
+  margin: 0.25rem 0 0;
+  /* Keeps the spaces and line breaks exactly as written. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.empty {
+  color: var(--muted);
+}
+
+.message-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.message-form .form-error,
+.message-form .hint {
+  grid-column: 1 / -1;
+}
+
+/* A touch keyboard has no Shift+Enter, so there Enter starts a new line. */
+@media not (pointer: fine) {
+  .keyboard-hint {
+    display: none;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 48rem) {
+  .rooms {
+    grid-template-columns: 1fr;
+  }
+}

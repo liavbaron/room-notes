@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Room Notes</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/js/main.js"></script>
+  </head>
+  <body>
+    <header class="top-bar">
+      <h1>Room Notes</h1>
+      <div id="session" class="session" hidden>
+        <span>Logged in as <strong id="current-user"></strong></span>
+        <button id="log-out" type="button" class="secondary">Log out</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="auth-view" class="auth" hidden>
+        <p id="auth-notice" class="notice" role="status"></p>
+        <form id="log-in-form" class="card">
+          <h2>Log in</h2>
+          <label>Username <input name="username" autocomplete="username" required /></label>
+          <label>
+            Password
+            <input name="password" type="password" autocomplete="current-password" required />
+          </label>
+          <button type="submit">Log in</button>
+          <p class="form-error" role="alert"></p>
+        </form>
+        <form id="register-form" class="card">
+          <h2>Create an account</h2>
+          <label>Username <input name="username" autocomplete="username" required /></label>
+          <label>
+            Password
+            <input name="password" type="password" autocomplete="new-password" required />
+          </label>
+          <p class="hint">
+            Usernames use English letters, digits and underscores. Passwords need at least 8
+            characters.
+          </p>
+          <button type="submit">Create the account</button>
+          <p class="form-error" role="alert"></p>
+        </form>
+      </section>
+
+      <section id="rooms-view" class="rooms" hidden>
+        <nav class="sidebar" aria-label="Rooms">
+          <h2>Rooms</h2>
+          <ul id="room-list" class="room-list"></ul>
+          <form id="create-room-form" class="inline-form">
+            <label>New private room <input name="name" dir="auto" required /></label>
+            <button type="submit">Create</button>
+            <p class="form-error" role="alert"></p>
+          </form>
+        </nav>
+
+        <section id="room" class="room" aria-labelledby="room-name">
+          <header class="room-header">
+            <h2 id="room-name" dir="auto"></h2>
+            <button id="refresh" type="button" class="secondary">Refresh</button>
+          </header>
+          <p id="room-error" class="form-error" role="alert"></p>
+
+          <section id="members" class="members" aria-label="Members" hidden>
+            <h3>Members</h3>
+            <ul id="member-list" class="member-list"></ul>
+            <form id="add-member-form" class="inline-form">
+              <label>Add a member by username <input name="username" required /></label>
+              <button type="submit">Add</button>
+              <p class="form-error" role="alert"></p>
+            </form>
+          </section>
+
+          <ol id="message-list" class="message-list" aria-label="Messages"></ol>
+
+          <form id="message-form" class="message-form" hidden>
+            <label class="visually-hidden" for="message-text">Message</label>
+            <textarea
+              id="message-text"
+              name="text"
+              dir="auto"
+              rows="3"
+              placeholder="Write a message"
+              required
+            ></textarea>
+            <button type="submit">Send</button>
+            <p class="hint keyboard-hint">
+              Enter sends the message, Shift+Enter starts a new line.
+            </p>
+            <p class="form-error" role="alert"></p>
+          </form>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>
